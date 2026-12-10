@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVINIA Yönetim Paneli</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- Üst bar -->
+<header class="a-top">
+  <div class="brand">
+    <span class="a-mark">L</span>
+    <div>
+      <strong>LAVINIA Yönetim</strong>
+      <small>Ürün • fiyat • fotoğraf yönetimi</small>
+    </div>
+  </div>
+  <div class="a-actions">
+    <span class="save-state" id="saveState">—</span>
+    <button class="btn" id="btnPreview">🌐 Siteyi önizle</button>
+    <button class="btn btn-primary" id="btnPublish">⬇ products.js indir</button>
+  </div>
+</header>
+
+<!-- Sekmeler -->
+<nav class="a-tabs">
+  <button class="active" data-tab="products">🛍️ Ürünler <b id="cntP">0</b></button>
+  <button data-tab="cats">🏷️ Kategoriler <b id="cntC">0</b></button>
+  <button data-tab="settings">⚙️ Ayarlar</button>
+  <button data-tab="help">🚀 Yayınla / Yardım</button>
+</nav>
+
+<main>
+
+<!-- ============ ÜRÜNLER ============ -->
+<section class="tab active" id="tab-products">
+  <div class="layout">
+
+    <aside class="panel">
+      <div class="panel-head">
+        <input type="search" id="pSearch" placeholder="Ürünlerde ara...">
+        <button class="btn btn-primary" id="btnNew">+ Yeni ürün</button>
+      </div>
+      <div class="p-list" id="pList"></div>
+    </aside>
+
+    <div class="panel form-panel" id="formPanel">
+      <h2 id="formTitle">Yeni ürün ekle</h2>
+      <form id="pForm" autocomplete="off">
+
+        <label>Ürün adı (Arapça) *
+          <input type="text" id="fName" dir="rtl" required placeholder="اسم المنتج">
+        </label>
+
+        <div class="row2">
+          <label>Fiyat (د.ع) *
+            <input type="number" id="fPrice" min="0" step="500" required placeholder="15000">
+          </label>
+          <label>Kategori *
+            <select id="fCat" required></select>
+          </label>
+        </div>
+
+        <div class="new-cat" id="newCatBox" hidden>
+          <label>Yeni kategori adı (Arapça)
+            <input type="text" id="fNewCatName" dir="rtl" placeholder="مثال: عطور">
+          </label>
+          <label>Emoji
+            <input type="text" id="fNewCatEmoji" maxlength="4" placeholder="🌸">
+          </label>
+        </div>
+
+        <label>Açıklama (Arapça)
+          <textarea id="fDesc" dir="rtl" rows="4" placeholder="وصف المنتج..."></textarea>
+        </label>
+
+        <label>Fotoğraf</label>
+        <div class="photo-box">
+          <div class="photo-preview" id="photoPreview">
+            <span class="ph-note">Fotoğraf yok</span>
+          </div>
+          <div class="photo-tools">
+            <input type="file" id="fPhoto" accept="image/*">
+            <small>Önerilen: dikey fotoğraf, en az 800×1000 px. Otomatik küçültülür.</small>
+            <input type="text" id="fPhotoPath" dir="ltr" placeholder='veya dosya yolu: img/ürün.jpg'>
+            <button type="button" class="btn btn-ghost" id="btnRemovePhoto">Fotoğrafı kaldır</button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btnSave">💾 Kaydet</button>
+          <button type="button" class="btn" id="btnCancel">Vazgeç</button>
+          <button type="button" class="btn btn-danger" id="btnDelete" hidden>🗑 Sil</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ KATEGORİLER ============ -->
+<section class="tab" id="tab-cats">
+  <div class="panel wide">
+    <div class="panel-head">
+      <h2>Kategoriler</h2>
+      <button class="btn btn-primary" id="btnAddCat">+ Kategori ekle</button>
+    </div>
+    <p class="hint">Kategori adı ve emojisi hem yönetimde hem sitede görünür. Bir kategoriyi silmeden önce içindeki ürünleri başka kategoriye taşı.</p>
+    <div class="cat-list" id="catList"></div>
+  </div>
+</section>
+
+<!-- ============ AYARLAR ============ -->
+<section class="tab" id="tab-settings">
+  <div class="panel wide">
+    <h2>Mağaza ayarları</h2>
+    <form id="sForm">
+      <div class="row2">
+        <label>Mağaza adı
+          <input type="text" id="sName">
+        </label>
+        <label>Para birimi
+          <input type="text" id="sCurrency">
+        </label>
+      </div>
+      <div class="row2">
+        <label>WhatsApp numarası (uluslararası, + ve boşluk yok)
+          <input type="text" id="sWa" dir="ltr" placeholder="9647701234567">
+        </label>
+        <label>Şehir
+          <input type="text" id="sCity" dir="rtl" placeholder="كركوك">
+        </label>
+      </div>
+      <label>İnstagram adresi
+        <input type="text" id="sIg" dir="ltr">
+      </label>
+      <label>Teslimat yapılacak iller (her satıra bir il)
+        <textarea id="sGovs" rows="7" dir="rtl"></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary">💾 Ayarları kaydet</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ YAYINLA / YARDIM ============ -->
+<section class="tab" id="tab-help">
+  <div class="panel wide">
+    <h2>Değişiklikleri yayına alma</h2>
+    <ol class="steps">
+      <li><b>Ürünleri düzenle</b> — “Ürünler” sekmesinden ekle/sil/değiştir. Her değişiklik tarayıcında otomatik kaydedilir.</li>
+      <li><b>“products.js indir”</b> düğmesine bas — indirilen dosya sitenin güncel verisi olur.</li>
+      <li><b>İndirdiğin <code>products.js</code> dosyasını</b> sitenin <code>js/</code> klasörüne at, eskisinin üstüne yaz.</li>
+      <li><b>Site klasörünü</b> <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a>’a sürükle veya GitHub’a yükle — değişiklikler anında yayında.</li>
+    </ol>
+
+    <div class="info-box" id="publishInfo"></div>
+
+    <h3>Yedekleme</h3>
+    <div class="btn-row">
+      <button class="btn" id="btnBackup">📦 Yedek indir (JSON)</button>
+      <label class="btn btn-file">📥 Yedeği geri yükle<input type="file" id="fRestore" accept="application/json" hidden></label>
+      <button class="btn btn-danger" id="btnReset">↺ Dosyadakine dön</button>
+    </div>
+    <p class="hint">“Dosyadakine dön” son kaydedilen <code>products.js</code> dosyasındaki hâli tekrar yükler; kaydedilmemiş taslağı siler.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="aToast"></div>
+
+<!-- Veriyi oku: sitenin güncel ürün dosyası -->
+<script src="js/products.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
