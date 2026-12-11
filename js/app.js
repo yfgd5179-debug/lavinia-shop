@@ -258,9 +258,10 @@
   function buildOrder() {
     const lines = cart.map((i, n) => {
       const p = byId(i.id);
-      return `${n + 1}) ${p.name} × ${i.qty} — ${money(p.price * i.qty)}`;
+      const base = `${n + 1}) ${p.name} × ${i.qty} — ${money(p.price * i.qty)}`;
+      const link = imgUrl(p);
+      return link ? `${base}\n   🔗 ${link}` : base;
     });
-    const imgs = cartImages().map(imgUrl).filter(Boolean);
     return [
       ` *طلب جديد — ${SHOP.name} 🎀`,
       "—————————————",
@@ -272,7 +273,6 @@
       ` *المحافظة: ${$("#fGov").value}`,
       ` *العنوان: ${$("#fAddress").value.trim() || "—"}`,
       ` *ملاحظات: ${$("#fNotes").value.trim() || "—"}`,
-      ...(imgs.length ? ["", "📸 صور المنتجات:", ...imgs] : []),
       "",
       "الدفع عند الاستلام 🛵"
     ].join("\n");
