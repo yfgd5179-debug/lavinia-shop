@@ -192,6 +192,42 @@
   const waLink = text => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
   $("#waGeneral").href = waLink("السلام عليكم 🌸 أرغب بالاستفسار عن منتجات لافينيا.");
 
+  /* رابط الصورة المطلق (يعمل محلياً وفي النشر) — يُسقط صور base64 */
+  const imgUrl = p => (p.image && !/^(data:|blob:)/i.test(p.image) ? new URL(p.image, location.href).href : "");
+  /* صور المنتجات الموجودة في السلة فقط */
+  const cartImages = () => cart.map(i => byId(i.id)).filter(p => p.image);
+
+  /* تحويل الصورة (رابط أو base64) إلى ملف قابل للمشاركة */
+  async function imageToFile(p) {
+    const u = p.image;
+    const raw = (u.split("/").pop() || "image.jpg").replace(/[?#].*$/, "");
+    const fname = `p${p.id}_${/\.[a-z0-9]+$/i.test(raw) ? raw : "image.jpg"}`;
+    try {
+      const blob = await (await fetch(u)).blob();
+      if (blob.size) return new File([blob], fname, { type: blob.type || "image/jpeg" });
+    } catch { /* يحاول base64 يدوياً أدناه */ }
+    const m = typeof u === "string" && u.match(/^data:([^;,]+)?(;base64)?,([\s\S]*)$/);
+    if (m) {
+      const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new File([arr], fname, { type: m[1] || "image/jpeg" });
+    }
+    return null;
+  }
+
+  /* تحويل ملف الصورة إلى PNG للنسخ إلى الحافظة */
+  async function toPngBlob(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const c = document.createElement("canvas");
+      c.width = bmp.width; c.height = bmp.height;
+      c.getContext("2d").drawImage(bmp, 0, 0);
+      bmp.close && bmp.close();
+      return await new Promise(res => c.toBlob(res, "image/png"));
+    } catch { return null; }
+  }
+
   /* ---------- نافذة إتمام الطلب ---------- */
   const modal = $("#modal");
   $("#fGov").innerHTML = `<option value="">اختر المحافظة</option>` +
@@ -224,6 +260,7 @@
       const p = byId(i.id);
       return `${n + 1}) ${p.name} × ${i.qty} — ${money(p.price * i.qty)}`;
     });
+    const imgs = cartImages().map(imgUrl).filter(Boolean);
     return [
       ` *طلب جديد — ${SHOP.name} 🎀`,
       "—————————————",
@@ -235,6 +272,7 @@
       ` *المحافظة: ${$("#fGov").value}`,
       ` *العنوان: ${$("#fAddress").value.trim() || "—"}`,
       ` *ملاحظات: ${$("#fNotes").value.trim() || "—"}`,
+      ...(imgs.length ? ["", "📸 صور المنتجات:", ...imgs] : []),
       "",
       "الدفع عند الاستلام 🛵"
     ].join("\n");
@@ -265,6 +303,48 @@
     } catch {
       toast("تعذّر النسخ، ارسلي الطلب يدوياً عبر واتساب");
     }
+  });
+
+  /* إرفاق صور المنتجات كملفات حقيقية عبر قائمة المشاركة */
+  $("#shareImgs").addEventListener("click", async () => {
+    const items = cartImages();
+    if (!items.length) { toast("لا توجد صور لهذه المنتجات"); return; }
+
+    const files = [];
+    for (const p of items) {
+      try {
+        const f = await imageToFile(p);
+        if (f) files.push(f);
+      } catch { /* تجاهل الصورة التي لا تُحمّل */ }
+    }
+    if (!files.length) { toast("تعذّر تحضير الصور"); return; }
+
+    /* 1) الطريقة الأفضل: قائمة المشاركة (الجوال) */
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files, text: `صور طلب ${SHOP.name} 🎀` });
+        toast("تمت مشاركة الصور ✅");
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return; /* ألغى المستخدم */
+      }
+    }
+
+    /* 2) بديل المكتبي: نسخ الصور إلى الحافظة ثم لصقها في واتساب */
+    try {
+      const pngs = await Promise.all(files.map(toPngBlob));
+      const good = pngs.filter(Boolean);
+      if (good.length && navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": good.length > 1 ? good : good[0] })]);
+        window.open(waLink(buildOrder()), "_blank", "noopener");
+        toast("الصور نُسخت — الصقها في واتساب (Ctrl+V) ✅");
+        return;
+      }
+    } catch { /* انتقل إلى الخيار الأخير */ }
+
+    /* 3) الخيار الأخير: فتح الطلب — والصور تُرفق يدوياً */
+    window.open(waLink(buildOrder()), "_blank", "noopener");
+    toast("تم فتح واتساب — أرفق الصور يدوياً من الألبوم 📷");
   });
 
   /* ---------- قائمة الجوال ---------- */
