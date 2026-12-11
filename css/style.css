@@ -64,6 +64,8 @@ section{scroll-margin-top:110px}
   box-shadow:var(--shadow-sm);
 }
 .logo-text{display:flex;flex-direction:column;line-height:1.1}
+.logo-img{width:46px;height:46px;flex:none;object-fit:contain;display:block}
+.logo-img:hover{transform:scale(1.06);transition:transform .25s}
 .logo-latin{font-family:var(--font-logo);font-size:1.32rem;letter-spacing:.16em;font-weight:600}
 .logo-ar{font-size:.78rem;color:var(--muted);letter-spacing:.28em}
 .nav{display:flex;gap:1.6rem;margin-inline-start:auto;font-size:.96rem;font-weight:500}
@@ -456,6 +458,7 @@ body.has-bar .toast{bottom:5.6rem}
   .hero-points{gap:.7rem;font-size:.83rem}
   .toolbar select{width:100%}
   .logo-latin{font-size:1.1rem}
+  .logo-img{width:38px;height:38px}
   .cart-bar{gap:.55rem;padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom,0px))}
   .cb-btn{padding:.8rem 1.05rem;font-size:.88rem;min-height:46px}
   .cb-text strong{font-size:.98rem}
