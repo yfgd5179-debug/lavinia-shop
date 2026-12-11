@@ -61,6 +61,7 @@
   function removeItem(id) { cart = cart.filter(i => i.id !== id); save(); renderCart(); }
 
   function renderCart() {
+    refreshFoots();
     const count = cartCount();
     const badge = $("#cartCount");
     badge.hidden = count === 0;
@@ -83,7 +84,7 @@
         <div class="ci-info">
           <div class="ci-name">${esc(p.name)}</div>
           <div class="ci-price">${money(p.price)}</div>
-          <div class="qty">
+          <div class="qty" dir="ltr">
             <button data-act="dec" data-id="${p.id}" aria-label="أنقص">−</button>
             <span>${i.qty}</span>
             <button data-act="inc" data-id="${p.id}" aria-label="زد">+</button>
@@ -150,20 +151,48 @@
           <h3 class="card-name">${esc(p.name)}</h3>
           <p class="card-desc">${esc(p.desc || "")}</p>
           <div class="card-foot">
-            <span class="price">${money(p.price)}</span>
-            <button class="add-btn" data-add="${p.id}">أضف للسلة +</button>
+            ${footHTML(p)}
           </div>
         </div>
       </article>`).join("");
   }
 
+  /* ---------- تذييل البطاقة: زر إضافة أو عدّاد الكمية ---------- */
+  const qtyOf = id => (cart.find(i => i.id === id) || { qty: 0 }).qty;
+
+  function footHTML(p) {
+    const price = `<span class="price">${money(p.price)}</span>`;
+    const q = qtyOf(p.id);
+    if (q > 0) {
+      return `${price}
+        <div class="stepper" dir="ltr">
+          <button class="step-btn" data-dec="${p.id}" aria-label="إنقاص">−</button>
+          <span class="step-val">${q}</span>
+          <button class="step-btn" data-inc="${p.id}" aria-label="زيادة">+</button>
+        </div>`;
+    }
+    return `${price}<button class="add-btn" data-add="${p.id}">أضف للسلة +</button>`;
+  }
+
+  function refreshFoots() {
+    document.querySelectorAll("#grid .card").forEach(card => {
+      const btn = card.querySelector("[data-add],[data-inc],[data-dec]");
+      if (!btn) return;
+      const id = Number(btn.dataset.add || btn.dataset.inc || btn.dataset.dec);
+      const p = byId(id);
+      if (!p) return;
+      const foot = card.querySelector(".card-foot");
+      if (foot) foot.innerHTML = footHTML(p);
+    });
+  }
+
   $("#grid").addEventListener("click", e => {
-    const b = e.target.closest("[data-add]");
-    if (!b) return;
-    addToCart(Number(b.dataset.add));
-    b.textContent = "تمت الإضافة ✓";
-    b.classList.add("added");
-    setTimeout(() => { b.textContent = "أضف للسلة +"; b.classList.remove("added"); }, 1300);
+    const add = e.target.closest("[data-add]");
+    const inc = e.target.closest("[data-inc]");
+    const dec = e.target.closest("[data-dec]");
+    if (add) addToCart(Number(add.dataset.add));
+    else if (inc) changeQty(Number(inc.dataset.inc), 1);
+    else if (dec) changeQty(Number(dec.dataset.dec), -1);
   });
 
   /* ---------- التصنيفات والبحث والترتيب ---------- */
