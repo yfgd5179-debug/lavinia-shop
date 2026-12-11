@@ -388,6 +388,46 @@ section{scroll-margin-top:110px}
 }
 .toast.show{transform:translate(50%,0)}
 
+/* ---------- شريط السلة السفلي ---------- */
+.cart-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;
+  display:flex;align-items:center;gap:.7rem;
+  padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom,0px));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -8px 30px rgba(30,20,24,.16);
+  transform:translateY(0);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;
+  animation:barIn .35s cubic-bezier(.4,0,.2,1);
+}
+.cart-bar[hidden]{display:none}
+@keyframes barIn{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.cb-open{
+  flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;
+  border:none;background:none;cursor:pointer;padding:.2rem .3rem;text-align:start;
+}
+.cb-icon{position:relative;font-size:1.6rem;line-height:1}
+.cb-badge{
+  position:absolute;top:-7px;inset-inline-start:-9px;min-width:20px;height:20px;
+  padding:0 5px;border-radius:999px;background:var(--rose);color:#fff;
+  font-size:.72rem;font-weight:800;display:grid;place-items:center;
+  font-variant-numeric:tabular-nums;box-shadow:0 3px 8px rgba(142,59,82,.4);
+}
+.cb-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.cb-text small{font-size:.74rem;color:var(--muted);font-weight:600}
+.cb-text strong{font-size:1.05rem;color:var(--rose-dark);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.cb-btn{
+  flex:none;border:none;cursor:pointer;border-radius:999px;
+  background:linear-gradient(135deg,var(--rose),var(--rose-dark));color:#fff;
+  font-weight:800;font-size:.92rem;padding:.85rem 1.4rem;min-height:48px;
+  box-shadow:0 8px 22px rgba(142,59,82,.32);transition:.2s;white-space:nowrap;
+}
+.cb-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(142,59,82,.4)}
+.cb-btn:active{transform:translateY(0)}
+/* مساحة أسفل الصفحة حتى لا يختفي آخر المحتوى خلف الشريط */
+body.has-bar{padding-bottom:88px}
+body.has-bar .toast{bottom:5.6rem}
+
 /* ---------- الاستجابة ---------- */
 @media (max-width:900px){
   .hero-inner{grid-template-columns:1fr}
@@ -416,4 +456,9 @@ section{scroll-margin-top:110px}
   .hero-points{gap:.7rem;font-size:.83rem}
   .toolbar select{width:100%}
   .logo-latin{font-size:1.1rem}
+  .cart-bar{gap:.55rem;padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom,0px))}
+  .cb-btn{padding:.8rem 1.05rem;font-size:.88rem;min-height:46px}
+  .cb-text strong{font-size:.98rem}
+  .cb-icon{font-size:1.45rem}
+  body.has-bar{padding-bottom:84px}
 }

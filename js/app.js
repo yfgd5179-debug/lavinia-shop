@@ -71,6 +71,15 @@
     const foot = $("#cartFoot");
     foot.hidden = count === 0;
 
+    /* شريط السلة السفلي — قبل أي return */
+    const bar = $("#cartBar");
+    if (bar) {
+      bar.hidden = count === 0;
+      document.body.classList.toggle("has-bar", count > 0);
+      $("#cbCount").textContent = count;
+      $("#cbTotal").textContent = money(cartTotal());
+    }
+
     if (!count) {
       box.innerHTML = `<div class="cart-empty"><span>🛍️</span>سلتك فارغة حالياً<br>أضيفي منتجاتك المفضلة</div>`;
       return;
@@ -122,6 +131,8 @@
     drawer.setAttribute("aria-hidden", "true"); document.body.style.overflow = "";
   };
   $("#cartBtn").addEventListener("click", openDrawer);
+  $("#cartBarOpen").addEventListener("click", openDrawer);
+  $("#cartBarBtn").addEventListener("click", openDrawer);
   $("#closeDrawer").addEventListener("click", closeDrawer);
   overlay.addEventListener("click", closeDrawer);
 
