@@ -431,6 +431,50 @@ section{scroll-margin-top:110px}
 body.has-bar{padding-bottom:88px}
 body.has-bar .toast{bottom:5.6rem}
 
+/* ---------- بوابة المبخرات (الصفحة الرئيسية) ---------- */
+.section-sm{padding:clamp(1.7rem,3vw,2.7rem) 0 0}
+.mab-teaser{
+  display:grid;grid-template-columns:250px 1fr;gap:1.5rem;align-items:center;
+  background:linear-gradient(150deg,#fff,#fbeef1);
+  border:1px solid var(--line);border-radius:24px;
+  padding:1rem;box-shadow:var(--shadow-sm);transition:.25s;
+}
+.mab-teaser:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#e8cdd4}
+.mab-teaser-img{
+  position:relative;display:block;border-radius:16px;overflow:hidden;
+  aspect-ratio:16/10;background:var(--blush);
+}
+.mab-teaser-img img{width:100%;height:100%;object-fit:cover;object-position:center 42%;transition:.5s}
+.mab-teaser:hover .mab-teaser-img img{transform:scale(1.05)}
+.mab-teaser-badge{
+  position:absolute;top:.6rem;inset-inline-start:.6rem;background:var(--ink);color:#fff;
+  font-size:.7rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;letter-spacing:.03em;
+}
+.mab-teaser-txt{
+  display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;padding:.2rem .5rem;
+}
+.mab-teaser-txt .eyebrow{margin-bottom:.1rem}
+.mab-teaser-title{
+  font-family:var(--font-head);font-size:clamp(1.25rem,2.4vw,1.7rem);
+  font-weight:700;line-height:1.35;color:var(--ink);
+}
+.mab-teaser-desc{color:var(--muted);font-size:.93rem;line-height:1.75}
+.mab-teaser-cta{margin-top:.55rem;pointer-events:none}
+@media (max-width:800px){
+  .mab-teaser{grid-template-columns:1fr;gap:1rem}
+  .mab-teaser-img{aspect-ratio:16/9}
+  .mab-teaser-txt{padding:.2rem .2rem .4rem}
+}
+
+/* ---------- صفحة المبخرات ---------- */
+.page-title{font-family:var(--font-head);font-size:clamp(1.7rem,3.5vw,2.4rem);margin-bottom:.5rem}
+.back-link{display:inline-block;margin-top:.75rem;font-size:.88rem;font-weight:700;color:var(--rose-dark)}
+.back-link:hover{text-decoration:underline}
+.mab-note{
+  margin-top:1.7rem;text-align:center;font-size:.9rem;color:var(--muted);
+  background:var(--paper);border:1px dashed #e3c8cf;border-radius:999px;padding:.75rem 1.1rem;
+}
+
 /* ---------- المبخرات ---------- */
 .mab-hero{
   display:grid;grid-template-columns:1.05fr .95fr;gap:1.6rem;align-items:center;

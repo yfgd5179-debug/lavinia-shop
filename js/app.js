@@ -150,9 +150,12 @@
   }
 
   function renderGrid() {
+    const grid = $("#grid");
+    if (!grid) return; /* الصفحة الحالية بلا شبكة منتجات */
     const list = visibleProducts();
-    $("#empty").hidden = list.length > 0;
-    $("#grid").innerHTML = list.map(p => `
+    const empty = $("#empty");
+    if (empty) empty.hidden = list.length > 0;
+    grid.innerHTML = list.map(p => `
       <article class="card">
         <div class="card-media">
           ${media(p)}
@@ -199,7 +202,7 @@
     });
   }
 
-  $("#grid").addEventListener("click", e => {
+  if ($("#grid")) $("#grid").addEventListener("click", e => {
     const add = e.target.closest("[data-add]");
     const inc = e.target.closest("[data-inc]");
     const dec = e.target.closest("[data-dec]");
@@ -210,29 +213,31 @@
 
   /* ---------- التصنيفات والبحث والترتيب ---------- */
   function renderChips() {
+    const box = $("#chips");
+    if (!box) return;
     const items = [{ id: "all", name: "الكل", emoji: "🎀" }, ...CATEGORIES];
-    $("#chips").innerHTML = items.map(c =>
+    box.innerHTML = items.map(c =>
       `<button class="chip ${c.id === filter ? "active" : ""}" data-cat="${c.id}">${c.emoji} ${esc(c.name)}</button>`
     ).join("");
   }
-  $("#chips").addEventListener("click", e => {
+  if ($("#chips")) $("#chips").addEventListener("click", e => {
     const b = e.target.closest("[data-cat]");
     if (!b) return;
     filter = b.dataset.cat;
     renderChips(); renderGrid();
   });
-  $("#searchInput").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderGrid(); });
-  $("#sortSelect").addEventListener("change", e => { sort = e.target.value; renderGrid(); });
+  if ($("#searchInput")) $("#searchInput").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderGrid(); });
+  if ($("#sortSelect")) $("#sortSelect").addEventListener("change", e => { sort = e.target.value; renderGrid(); });
 
   /* ---------- قائمة المحافظات + الإحصاءات ---------- */
-  $("#govList").innerHTML = GOVERNORATES.map(g => `<span>${g}</span>`).join("");
-  $("#statProducts").textContent = PRODUCTS.filter(p => p.category !== "mabkhara").length;
-  $("#statGovs").textContent = GOVERNORATES.length;
-  $("#year").textContent = new Date().getFullYear();
+  if ($("#govList")) $("#govList").innerHTML = GOVERNORATES.map(g => `<span>${g}</span>`).join("");
+  if ($("#statProducts")) $("#statProducts").textContent = PRODUCTS.filter(p => p.category !== "mabkhara").length;
+  if ($("#statGovs")) $("#statGovs").textContent = GOVERNORATES.length;
+  if ($("#year")) $("#year").textContent = new Date().getFullYear();
 
   /* ---------- روابط واتساب العامة ---------- */
   const waLink = text => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
-  $("#waGeneral").href = waLink("السلام عليكم 🌸 أرغب بالاستفسار عن منتجات لافينيا.");
+  if ($("#waGeneral")) $("#waGeneral").href = waLink("السلام عليكم 🌸 أرغب بالاستفسار عن منتجات لافينيا.");
 
   /* رابط الصورة المطلق (يعمل محلياً وفي النشر) — يُسقط صور base64 */
   const imgUrl = p => (p.image && !/^(data:|blob:)/i.test(p.image) ? new URL(p.image, location.href).href : "");
@@ -398,7 +403,9 @@
      المبخرات — بطاقات القسم + لوحة التخصيص
      ============================================================ */
   function renderMab() {
-    $("#mabGrid").innerHTML = MAB.base.map(b => {
+    const box = $("#mabGrid");
+    if (!box) return; /* الصفحة الحالية بلا قسم مبخرات */
+    box.innerHTML = MAB.base.map(b => {
       const def = MAB.card(b.id) || MAB.items[0];
       return `
       <article class="card mab-card">
@@ -421,44 +428,34 @@
     }).join("");
   }
 
-  $("#mabGrid").addEventListener("click", e => {
-    const add = e.target.closest("[data-add]");
-    const inc = e.target.closest("[data-inc]");
-    const dec = e.target.closest("[data-dec]");
-    const open = e.target.closest("[data-open]");
-    if (add) addToCart(Number(add.dataset.add));
-    else if (inc) changeQty(Number(inc.dataset.inc), 1);
-    else if (dec) changeQty(Number(dec.dataset.dec), -1);
-    else if (open) openCfg(open.dataset.open);
-  });
+  if ($("#mabGrid")) {
+    $("#mabGrid").addEventListener("click", e => {
+      const add = e.target.closest("[data-add]");
+      const inc = e.target.closest("[data-inc]");
+      const dec = e.target.closest("[data-dec]");
+      const open = e.target.closest("[data-open]");
+      if (add) addToCart(Number(add.dataset.add));
+      else if (inc) changeQty(Number(inc.dataset.inc), 1);
+      else if (dec) changeQty(Number(dec.dataset.dec), -1);
+      else if (open) openCfg(open.dataset.open);
+    });
 
-  $("#mabGrid").addEventListener("keydown", e => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    const open = e.target.closest("[data-open]");
-    if (open) { e.preventDefault(); openCfg(open.dataset.open); }
-  });
+    $("#mabGrid").addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const open = e.target.closest("[data-open]");
+      if (open) { e.preventDefault(); openCfg(open.dataset.open); }
+    });
+  }
 
   /* ---------- لوحة تخصيص المبخرة ---------- */
-  const cfgModal = $("#cfgModal");
   let cfgBase = MAB.base[0].id;
   let cfgLogo = MAB.logo[0].id;
 
-  $("#cfgBases").innerHTML = MAB.base.map(b => `
-    <button type="button" class="cfg-opt" data-base="${b.id}" role="radio" aria-checked="false">
-      <span class="cfg-opt-img"><img src="${esc(MAB.img(b.id, MAB.logo[0].id))}" alt="" loading="lazy"></span>
-      <span class="cfg-opt-name">${esc(b.name)}</span>
-    </button>`).join("");
-
-  $("#cfgLogos").innerHTML = MAB.logo.map(l => `
-    <button type="button" class="cfg-opt" data-logo="${l.id}" role="radio" aria-checked="false">
-      <span class="cfg-opt-img"><img src="${esc(MAB.logoImg(l.id))}" alt="" loading="lazy"></span>
-      <span class="cfg-opt-name">${l.emoji} ${esc(l.name)}</span>
-    </button>`).join("");
-
   function cfgRender() {
+    if (!$("#cfgModal")) return;
     const combo = MAB.find(cfgBase, cfgLogo);
     const img = $("#cfgImg");
-    if (combo && img.getAttribute("src") !== combo.image) {
+    if (combo && img && img.getAttribute("src") !== combo.image) {
       img.classList.add("swap");
       img.src = combo.image;
       setTimeout(() => img.classList.remove("swap"), 180);
@@ -483,39 +480,57 @@
   }
 
   function openCfg(baseId) {
+    const m = $("#cfgModal");
+    if (!m) return;
     cfgBase = MAB.base.some(b => b.id === baseId) ? baseId : MAB.base[0].id;
     if (!MAB.find(cfgBase, cfgLogo)) cfgLogo = MAB.logo[0].id;
     cfgRender();
-    cfgModal.hidden = false;
+    m.hidden = false;
     document.body.style.overflow = "hidden";
-    $("#cfgClose").focus();
+    if ($("#cfgClose")) $("#cfgClose").focus();
   }
   function closeCfg() {
-    if (cfgModal.hidden) return;
-    cfgModal.hidden = true;
+    const m = $("#cfgModal");
+    if (!m || m.hidden) return;
+    m.hidden = true;
     document.body.style.overflow = "";
   }
 
-  $("#cfgBases").addEventListener("click", e => {
-    const o = e.target.closest("[data-base]");
-    if (!o || o.disabled) return;
-    cfgBase = o.dataset.base;
-    cfgRender();
-  });
-  $("#cfgLogos").addEventListener("click", e => {
-    const o = e.target.closest("[data-logo]");
-    if (!o || o.disabled) return;
-    cfgLogo = o.dataset.logo;
-    cfgRender();
-  });
-  $("#cfgClose").addEventListener("click", closeCfg);
-  cfgModal.addEventListener("click", e => { if (e.target === cfgModal) closeCfg(); });
-  $("#cfgAdd").addEventListener("click", () => {
-    const combo = MAB.find(cfgBase, cfgLogo);
-    if (!combo) return;
-    addToCart(combo.id); /* يعرض التنبيه بنفسه */
-    closeCfg();
-  });
+  if ($("#cfgModal")) {
+    $("#cfgBases").innerHTML = MAB.base.map(b => `
+      <button type="button" class="cfg-opt" data-base="${b.id}" role="radio" aria-checked="false">
+        <span class="cfg-opt-img"><img src="${esc(MAB.img(b.id, MAB.logo[0].id))}" alt="" loading="lazy"></span>
+        <span class="cfg-opt-name">${esc(b.name)}</span>
+      </button>`).join("");
+
+    $("#cfgLogos").innerHTML = MAB.logo.map(l => `
+      <button type="button" class="cfg-opt" data-logo="${l.id}" role="radio" aria-checked="false">
+        <span class="cfg-opt-img"><img src="${esc(MAB.logoImg(l.id))}" alt="" loading="lazy"></span>
+        <span class="cfg-opt-name">${l.emoji} ${esc(l.name)}</span>
+      </button>`).join("");
+
+    $("#cfgBases").addEventListener("click", e => {
+      const o = e.target.closest("[data-base]");
+      if (!o || o.disabled) return;
+      cfgBase = o.dataset.base;
+      cfgRender();
+    });
+    $("#cfgLogos").addEventListener("click", e => {
+      const o = e.target.closest("[data-logo]");
+      if (!o || o.disabled) return;
+      cfgLogo = o.dataset.logo;
+      cfgRender();
+    });
+    $("#cfgClose").addEventListener("click", closeCfg);
+    $("#cfgModal").addEventListener("click", e => { if (e.target === $("#cfgModal")) closeCfg(); });
+    $("#cfgAdd").addEventListener("click", () => {
+      const combo = MAB.find(cfgBase, cfgLogo);
+      if (!combo) return;
+      addToCart(combo.id); /* يعرض التنبيه بنفسه */
+      closeCfg();
+    });
+    cfgRender(); /* الحالة الأولى: كوب أسطواني + هلال */
+  }
 
   /* ---------- الإقلاع ---------- */
   renderChips();
