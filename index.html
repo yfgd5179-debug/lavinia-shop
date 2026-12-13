@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261211-4">
-<link rel="icon" type="image/svg+xml" href="img/logo-mark.svg?v=20261211-4">
+<link rel="stylesheet" href="css/style.css?v=20261213-1">
+<link rel="icon" type="image/svg+xml" href="img/logo-mark.svg?v=20261213-1">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
 <header class="header" id="header">
   <div class="container header-inner">
     <a href="#top" class="logo">
-      <img class="logo-img" src="img/logo-mark.svg?v=20261211-4" alt="LAVINIA" width="46" height="46">
+      <img class="logo-img" src="img/logo-mark.svg?v=20261213-1" alt="LAVINIA" width="46" height="46">
       <span class="logo-text">
         <span class="logo-latin">LAVINIA</span>
         <span class="logo-ar">لافينيا</span>
@@ -115,6 +115,33 @@
 
       <div class="grid" id="grid"></div>
       <p class="empty" id="empty" hidden>لا توجد منتجات مطابقة 🔍</p>
+    </div>
+  </section>
+
+  <!-- المبخرات -->
+  <section class="section section-alt" id="mabkhara">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">جديد ✨</span>
+        <h2>مبخرات</h2>
+        <p>اختاري القاعدة السفلية والغطاء العلوي مع الشعار الذي يعجبك — كل تركيبة بصورة حقيقية</p>
+      </div>
+
+      <div class="mab-hero">
+        <img src="img/mabkhara/group.jpg?v=20261213-1" alt="تشكيلة مبخرات لافينيا" loading="lazy">
+        <div class="mab-hero-txt">
+          <span class="mab-hero-badge">صمّميها بنفسك 🎨</span>
+          <h3>5 قواعد × 3 شعارات = 15 تركيبة</h3>
+          <p>قاعدة بيضاء بتصميم يدوي، وغطاء ذهبي مزخرف يعلوه الشعار الذي تختارينه.</p>
+          <ul>
+            <li>الهلال والنجمة 🌙</li>
+            <li>الشعلة الذهبية 🔥</li>
+            <li>المونوغرام ✨</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid" id="mabGrid"></div>
     </div>
   </section>
 
@@ -249,6 +276,39 @@
   </div>
 </div>
 
+<!-- لوحة تخصيص المبخرة -->
+<div class="modal" id="cfgModal" hidden>
+  <div class="modal-card cfg-card" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="modal-head">
+      <h3 id="cfgTitle">صمّمي مبخرتك 🌙</h3>
+      <button class="icon-btn" id="cfgClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body cfg-body">
+      <div class="cfg-preview">
+        <img id="cfgImg" src="img/mabkhara/cylinder-hilal.jpg" alt="معاينة المبخرة">
+        <div class="cfg-meta">
+          <strong id="cfgName">مبخرة</strong>
+          <span class="price" id="cfgPrice"></span>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <h4><span>١</span> القاعدة السفلية</h4>
+        <div class="cfg-opts" id="cfgBases" role="radiogroup" aria-label="القاعدة السفلية"></div>
+      </div>
+
+      <div class="cfg-group">
+        <h4><span>٢</span> الغطاء العلوي — الشعار</h4>
+        <div class="cfg-opts" id="cfgLogos" role="radiogroup" aria-label="الشعار"></div>
+      </div>
+
+      <p class="cfg-hint" id="cfgHint" hidden>هذه التركيبة غير متوفرة حالياً — جرّبي شعاراً آخر.</p>
+
+      <button type="button" class="btn btn-primary btn-block" id="cfgAdd">أضف للسلة +</button>
+    </div>
+  </div>
+</div>
+
 <!-- شريط السلة السفلي (جوال) -->
 <div class="cart-bar" id="cartBar" hidden>
   <button class="cb-open" id="cartBarOpen" type="button">
@@ -264,7 +324,8 @@
 <!-- تنبيه -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/products.js?v=20261211-4"></script>
-<script src="js/app.js?v=20261211-4"></script>
+<script src="js/products.js?v=20261213-1"></script>
+<script src="js/mabkhara.js?v=20261213-1"></script>
+<script src="js/app.js?v=20261213-1"></script>
 </body>
 </html>

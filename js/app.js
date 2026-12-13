@@ -139,6 +139,7 @@
   /* ---------- عرض المنتجات ---------- */
   function visibleProducts() {
     let list = PRODUCTS.filter(p =>
+      p.category !== "mabkhara" && /* المبخرات لها قسمها الخاص */
       (filter === "all" || p.category === filter) &&
       (!query || (p.name + " " + (p.desc || "")).toLowerCase().includes(query))
     );
@@ -171,8 +172,8 @@
   /* ---------- تذييل البطاقة: زر إضافة أو عدّاد الكمية ---------- */
   const qtyOf = id => (cart.find(i => i.id === id) || { qty: 0 }).qty;
 
-  function footHTML(p) {
-    const price = `<span class="price">${money(p.price)}</span>`;
+  function footHTML(p, showPrice = true) {
+    const price = showPrice ? `<span class="price">${money(p.price)}</span>` : "";
     const q = qtyOf(p.id);
     if (q > 0) {
       return `${price}
@@ -186,14 +187,15 @@
   }
 
   function refreshFoots() {
-    document.querySelectorAll("#grid .card").forEach(card => {
+    document.querySelectorAll("#grid .card, #mabGrid .card").forEach(card => {
       const btn = card.querySelector("[data-add],[data-inc],[data-dec]");
       if (!btn) return;
       const id = Number(btn.dataset.add || btn.dataset.inc || btn.dataset.dec);
       const p = byId(id);
       if (!p) return;
-      const foot = card.querySelector(".card-foot");
-      if (foot) foot.innerHTML = footHTML(p);
+      const dyn = card.querySelector(".card-foot-dyn");
+      const foot = dyn || card.querySelector(".card-foot");
+      if (foot) foot.innerHTML = footHTML(p, !dyn);
     });
   }
 
@@ -224,7 +226,7 @@
 
   /* ---------- قائمة المحافظات + الإحصاءات ---------- */
   $("#govList").innerHTML = GOVERNORATES.map(g => `<span>${g}</span>`).join("");
-  $("#statProducts").textContent = PRODUCTS.length;
+  $("#statProducts").textContent = PRODUCTS.filter(p => p.category !== "mabkhara").length;
   $("#statGovs").textContent = GOVERNORATES.length;
   $("#year").textContent = new Date().getFullYear();
 
@@ -292,7 +294,7 @@
   $("#closeModal").addEventListener("click", closeModal);
   modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { closeModal(); closeDrawer(); }
+    if (e.key === "Escape") { closeCfg(); closeModal(); closeDrawer(); }
   });
 
   function buildOrder() {
@@ -392,8 +394,132 @@
   $("#burger").addEventListener("click", () => nav.classList.toggle("open"));
   nav.addEventListener("click", e => { if (e.target.tagName === "A") nav.classList.remove("open"); });
 
+  /* ============================================================
+     المبخرات — بطاقات القسم + لوحة التخصيص
+     ============================================================ */
+  function renderMab() {
+    $("#mabGrid").innerHTML = MAB.base.map(b => {
+      const def = MAB.card(b.id) || MAB.items[0];
+      return `
+      <article class="card mab-card">
+        <div class="card-media" data-open="${b.id}" role="button" tabindex="0"
+             aria-label="خصّص مبخرة ${esc(b.name)}">
+          <img src="${esc(def.image)}" alt="${esc(def.name)}" loading="lazy">
+          <span class="tag">🎨 اختاري الشعار</span>
+        </div>
+        <div class="card-body">
+          <span class="card-cat">مبخرات</span>
+          <h3 class="card-name">مبخرة ${esc(b.name)}</h3>
+          <p class="card-desc">${esc(b.note)} — قاعدة بيضاء وغطاء ذهبي مزخرف</p>
+          <div class="card-foot">
+            <span class="price">${money(MAB.price)}</span>
+            <div class="card-foot-dyn">${footHTML(def, false)}</div>
+            <button type="button" class="btn-custom" data-open="${b.id}">🎨 صمّميها — اختاري القاعدة والشعار</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  $("#mabGrid").addEventListener("click", e => {
+    const add = e.target.closest("[data-add]");
+    const inc = e.target.closest("[data-inc]");
+    const dec = e.target.closest("[data-dec]");
+    const open = e.target.closest("[data-open]");
+    if (add) addToCart(Number(add.dataset.add));
+    else if (inc) changeQty(Number(inc.dataset.inc), 1);
+    else if (dec) changeQty(Number(dec.dataset.dec), -1);
+    else if (open) openCfg(open.dataset.open);
+  });
+
+  $("#mabGrid").addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const open = e.target.closest("[data-open]");
+    if (open) { e.preventDefault(); openCfg(open.dataset.open); }
+  });
+
+  /* ---------- لوحة تخصيص المبخرة ---------- */
+  const cfgModal = $("#cfgModal");
+  let cfgBase = MAB.base[0].id;
+  let cfgLogo = MAB.logo[0].id;
+
+  $("#cfgBases").innerHTML = MAB.base.map(b => `
+    <button type="button" class="cfg-opt" data-base="${b.id}" role="radio" aria-checked="false">
+      <span class="cfg-opt-img"><img src="${esc(MAB.img(b.id, MAB.logo[0].id))}" alt="" loading="lazy"></span>
+      <span class="cfg-opt-name">${esc(b.name)}</span>
+    </button>`).join("");
+
+  $("#cfgLogos").innerHTML = MAB.logo.map(l => `
+    <button type="button" class="cfg-opt" data-logo="${l.id}" role="radio" aria-checked="false">
+      <span class="cfg-opt-img"><img src="${esc(MAB.logoImg(l.id))}" alt="" loading="lazy"></span>
+      <span class="cfg-opt-name">${l.emoji} ${esc(l.name)}</span>
+    </button>`).join("");
+
+  function cfgRender() {
+    const combo = MAB.find(cfgBase, cfgLogo);
+    const img = $("#cfgImg");
+    if (combo && img.getAttribute("src") !== combo.image) {
+      img.classList.add("swap");
+      img.src = combo.image;
+      setTimeout(() => img.classList.remove("swap"), 180);
+    }
+    $("#cfgName").textContent = combo ? combo.name : "هذه التركيبة غير متوفرة";
+    $("#cfgPrice").textContent = combo ? money(combo.price) : "—";
+    $("#cfgAdd").disabled = !combo;
+    $("#cfgHint").hidden = !!combo;
+
+    $$("#cfgBases .cfg-opt").forEach(o => {
+      const on = o.dataset.base === cfgBase;
+      o.classList.toggle("active", on);
+      o.setAttribute("aria-checked", on);
+      o.disabled = !MAB.find(o.dataset.base, cfgLogo);
+    });
+    $$("#cfgLogos .cfg-opt").forEach(o => {
+      const on = o.dataset.logo === cfgLogo;
+      o.classList.toggle("active", on);
+      o.setAttribute("aria-checked", on);
+      o.disabled = !MAB.find(cfgBase, o.dataset.logo);
+    });
+  }
+
+  function openCfg(baseId) {
+    cfgBase = MAB.base.some(b => b.id === baseId) ? baseId : MAB.base[0].id;
+    if (!MAB.find(cfgBase, cfgLogo)) cfgLogo = MAB.logo[0].id;
+    cfgRender();
+    cfgModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#cfgClose").focus();
+  }
+  function closeCfg() {
+    if (cfgModal.hidden) return;
+    cfgModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  $("#cfgBases").addEventListener("click", e => {
+    const o = e.target.closest("[data-base]");
+    if (!o || o.disabled) return;
+    cfgBase = o.dataset.base;
+    cfgRender();
+  });
+  $("#cfgLogos").addEventListener("click", e => {
+    const o = e.target.closest("[data-logo]");
+    if (!o || o.disabled) return;
+    cfgLogo = o.dataset.logo;
+    cfgRender();
+  });
+  $("#cfgClose").addEventListener("click", closeCfg);
+  cfgModal.addEventListener("click", e => { if (e.target === cfgModal) closeCfg(); });
+  $("#cfgAdd").addEventListener("click", () => {
+    const combo = MAB.find(cfgBase, cfgLogo);
+    if (!combo) return;
+    addToCart(combo.id); /* يعرض التنبيه بنفسه */
+    closeCfg();
+  });
+
   /* ---------- الإقلاع ---------- */
   renderChips();
   renderGrid();
+  renderMab();
   renderCart();
 })();
